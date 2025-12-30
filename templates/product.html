@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <a href="{% url 'home' %}" class="btn btn-light my-3">Go Back</a>
+    <div class="row">
+        <div class="col-md-6">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+        </div>
+        <div class="col-md-3">
+            <div class="list-group variant-flush">
+                <div class="list-group-item">
+                    <h3>{{ product.name }}</h3>
+                </div>
+                <div class="list-group-item">
+                    <div class="rating">
+                        {{ product.rating }} from {{ product.numReviews }} reviews
+                    </div>
+                </div>
+                <div class="list-group-item">
+                    Price: ${{ product.price }}
+                </div>
+                <div class="list-group-item">
+                    Description: {{ product.description }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="list-group variant-flush">
+                    <div class="list-group-item">
+                        <div class="row">
+                            <div class="col">Price:</div>
+                            <div class="col">
+                                <strong>${{ product.price }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="row">
+                            <div class="col">Status:</div>
+                            <div class="col">
+                                {{ product.countInStock|yesno:"In Stock,Out of Stock" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if product.countInStock > 0 %}
+                    <div class="list-group-item">
+                        <div class="row">
+                            <div class="col">Qty</div>
+                            <div class="col">
+                                <form action="{% url 'add-to-cart' product.pk %}" method="POST">
+                                    {% csrf_token %}
+                                    <select name="qty" class="form-control">
+                                        {% for i in range %}
+                                            <option value="{{ i }}">{{ i }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="btn btn-primary btn-block mt-3" type="submit">Add to Cart</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

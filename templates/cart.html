@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Shopping Cart</h1>
+    {% if cart_items %}
+        <div class="row">
+            <div class="col-md-8">
+                <ul class="list-group variant-flush">
+                    {% for item in cart_items %}
+                        <li class="list-group-item">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <img src="{{ item.image }}" alt="{{ item.name }}" class="img-fluid rounded">
+                                </div>
+                                <div class="col-md-3">
+                                    <a href="{% url 'product' item.product_id %}">{{ item.name }}</a>
+                                </div>
+                                <div class="col-md-2">
+                                    ${{ item.price }}
+                                </div>
+                                <div class="col-md-2">
+                                    Qty: {{ item.qty }}
+                                </div>
+                                <div class="col-md-2">
+                                    <form action="{% url 'remove-from-cart' item.product_id %}" method="POST">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-light"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="list-group variant-flush">
+                        <div class="list-group-item">
+                            <h2>Subtotal ({{ total_items }}) items</h2>
+                            ${{ total_price }}
+                        </div>
+                        <div class="list-group-item">
+                            <a href="{% url 'checkout' %}" class="btn btn-block btn-primary">Proceed To Checkout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Your cart is empty <a href="{% url 'home' %}">Go Back</a>
+        </div>
+    {% endif %}
+{% endblock %}

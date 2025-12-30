@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    {% if not keyword and not current_category and not current_sort %}
+        <!-- Featured Products Carousel -->
+        <h2 class="text-center mb-3">Featured Products</h2>
+        <div id="featuredCarousel" class="carousel slide bg-dark mb-5" data-ride="carousel">
+            <ol class="carousel-indicators">
+                {% for product in featured_products %}
+                    <li data-target="#featuredCarousel" data-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}"></li>
+                {% endfor %}
+            </ol>
+            <div class="carousel-inner">
+                {% for product in featured_products %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="d-flex justify-content-center bg-secondary" style="height: 300px;">
+                        <a href="{% url 'product' product.pk %}">
+                            <img class="d-block h-100" src="{{ product.image.url }}" alt="{{ product.name }}" style="object-fit: contain;">
+                        </a>
+                    </div>
+                    <div class="carousel-caption d-none d-md-block bg-dark text-white p-2 rounded" style="opacity: 0.8; bottom: 20px;">
+                        <h5>{{ product.name }} (${{ product.price }})</h5>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <a class="carousel-control-prev" href="#featuredCarousel" role="button" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="sr-only">Previous</span>
+            </a>
+            <a class="carousel-control-next" href="#featuredCarousel" role="button" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="sr-only">Next</span>
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    Categories
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'home' %}?keyword={{ keyword }}&sort={{ current_sort }}" class="list-group-item list-group-item-action {% if not current_category %}active{% endif %}">All Categories</a>
+                    {% for cat in categories %}
+                        {% if cat %}
+                        <a href="{% url 'home' %}?category={{ cat }}&keyword={{ keyword }}&sort={{ current_sort }}" class="list-group-item list-group-item-action {% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    Sort By
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="?sort=newest&category={{ current_category }}&keyword={{ keyword }}" class="list-group-item list-group-item-action {% if current_sort == 'newest' or not current_sort %}active{% endif %}">Newest</a>
+                    <a href="?sort=price_asc&category={{ current_category }}&keyword={{ keyword }}" class="list-group-item list-group-item-action {% if current_sort == 'price_asc' %}active{% endif %}">Price: Low to High</a>
+                    <a href="?sort=price_desc&category={{ current_category }}&keyword={{ keyword }}" class="list-group-item list-group-item-action {% if current_sort == 'price_desc' %}active{% endif %}">Price: High to Low</a>
+                    <a href="?sort=rating&category={{ current_category }}&keyword={{ keyword }}" class="list-group-item list-group-item-action {% if current_sort == 'rating' %}active{% endif %}">Top Rated</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <h1>
+                {% if current_category %}{{ current_category }}{% else %}Latest Products{% endif %}
+                {% if keyword %} - Search: "{{ keyword }}"{% endif %}
+            </h1>
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-sm-12 col-md-6 col-lg-4">
+                        <div class="card my-3 p-3 rounded h-100">
+                            <a href="{% url 'product' product.pk %}" style="height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="max-height: 100%; width: auto;">
+                            </a>
+                            <div class="card-body d-flex flex-column">
+                                <a href="{% url 'product' product.pk %}">
+                                    <div class="card-title">
+                                        <strong>{{ product.name }}</strong>
+                                    </div>
+                                </a>
+
+                                <div class="card-text mt-auto">
+                                    <div class="rating">
+                                        <span><i class="fas fa-star" style="color: #f8e825;"></i></span>
+                                        <span>{{ product.rating }} ({{ product.numReviews }})</span>
+                                    </div>
+                                </div>
+
+                                <h3 class="card-text mt-2">
+                                    ${{ product.price }}
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info">No products found.</div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if products.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}&category={{ current_category }}&sort={{ current_sort }}&keyword={{ keyword }}">&laquo;</a></li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                        {% endif %}
+                        {% for i in products.paginator.page_range %}
+                            {% if products.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }} <span class="sr-only">(current)</span></span></li>
+                            {% else %}
+                                <li class="page-item"><a class="page-link" href="?page={{ i }}&category={{ current_category }}&sort={{ current_sort }}&keyword={{ keyword }}">{{ i }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+                        {% if products.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}&category={{ current_category }}&sort={{ current_sort }}&keyword={{ keyword }}">&raquo;</a></li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
